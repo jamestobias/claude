@@ -1,0 +1,20 @@
+[Unit]
+Description=Nimbi Cloud API Service
+After=network.target
+
+[Service]
+Type=simple
+User=root
+WorkingDirectory=/opt/nimbi-api
+Environment=PATH=/opt/nimbi-api/venv/bin:/usr/local/bin:/usr/bin:/bin
+ExecStart=/opt/nimbi-api/venv/bin/gunicorn --bind 127.0.0.1:5000 --workers 2 --timeout 30 api.app:app
+Restart=always
+RestartSec=5
+
+# Logging
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=nimbi-api
+
+[Install]
+WantedBy=multi-user.target
