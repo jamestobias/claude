@@ -4,7 +4,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     private var controller: MenuBarController?
 
     func applicationDidFinishLaunching(_ notification: Notification) {
-        guard !anotherCopyIsRunning() else {
+        NSLog("Tuck: launched, pid \(ProcessInfo.processInfo.processIdentifier), bundle \(Bundle.main.bundlePath)")
+
+        if let other = anotherCopy() {
+            NSLog("Tuck: pid \(other.processIdentifier) is already running — exiting")
             NSApp.terminate(nil)
             return
         }
@@ -20,12 +23,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         true
     }
 
-    /// Two copies would mean two chevrons and two invisible spacers fighting
-    /// over the same slice of menu bar, so the second one bows out.
-    private func anotherCopyIsRunning() -> Bool {
-        guard let bundleID = Bundle.main.bundleIdentifier else { return false }
+    /// Two live copies would mean two chevrons fighting over the same slice of
+    /// menu bar. Terminated copies do not count: LaunchServices keeps reporting
+    /// one for a moment after it dies, and mistaking that for a duplicate would
+    /// stop the new copy from ever starting.
+    private func anotherCopy() -> NSRunningApplication? {
+        guard let bundleID = Bundle.main.bundleIdentifier else { return nil }
         let myPID = NSRunningApplication.current.processIdentifier
         return NSRunningApplication.runningApplications(withBundleIdentifier: bundleID)
-            .contains { $0.processIdentifier != myPID }
+            .first { $0.processIdentifier != myPID && !$0.isTerminated }
     }
 }

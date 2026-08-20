@@ -11,7 +11,13 @@ DEST="/Applications/Tuck.app"
 echo "==> Quitting any running copy"
 osascript -e 'tell application "Tuck" to quit' >/dev/null 2>&1 || true
 pkill -x Tuck >/dev/null 2>&1 || true
-sleep 1
+
+# Wait for it to actually go away. Replacing the bundle while the old process
+# is still dying leaves LaunchServices confused about what is running.
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+	pgrep -x Tuck >/dev/null 2>&1 || break
+	sleep 0.5
+done
 
 echo "==> Installing to $DEST"
 rm -rf "$DEST"

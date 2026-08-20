@@ -63,6 +63,7 @@ final class MenuBarController: NSObject {
         }
         HotKeyCenter.shared.apply(prefs.hotKey)
 
+        NSLog("Tuck: created status items (alwaysHidden=\(prefs.alwaysHiddenSection), startCollapsed=\(prefs.collapseOnLaunch))")
         apply(hidden: !prefs.collapseOnLaunch, alwaysHidden: false)
         verifyPlacement()
     }
@@ -75,7 +76,7 @@ final class MenuBarController: NSObject {
             guard let self else { return }
             let frame = self.toggleItem.button?.window?.frame ?? .zero
             let placed = frame.width > 1 && NSScreen.screens.contains { $0.frame.intersects(frame) }
-            NSLog("Tuck: chevron frame \(frame) placed=\(placed) visible=\(self.toggleItem.isVisible) screens=\(NSScreen.screens.map { $0.frame })")
+            NSLog("Tuck: chevron frame \(frame) placed=\(placed) visible=\(self.toggleItem.isVisible) push=\(Metrics.push) screens=\(NSScreen.screens.map { $0.frame })")
 
             guard !placed, !self.warnedAboutSpace else { return }
             self.warnedAboutSpace = true
