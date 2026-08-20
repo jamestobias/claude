@@ -78,6 +78,26 @@ Settings, all in that right-click menu:
 * **Open at Login** — registers Tuck with macOS login items.
 * **Reset Icon Positions** — forgets where you dragged Tuck's own handles.
 
+## Troubleshooting
+
+**No chevron appears.** Almost always another menu bar organiser competing for
+the same space — Barbee, Bartender, Ice, Vanilla, Dozer. They work the same way
+Tuck does, and whichever one sits further right wins. Quit it, and remove it from
+System Settings → General → Login Items so it does not come back on reboot.
+
+If nothing is competing, ask Tuck where macOS put it:
+
+```bash
+log show --last 2m --predicate 'process == "Tuck"' --style compact | grep "Tuck:"
+```
+
+`placed=false` means macOS found no room at all, which happens when the menu bar
+is genuinely full; free a slot and reopen Tuck. Tuck also says so in an alert.
+
+**The icons come back in the wrong order, or the handle is in the wrong place.**
+⌘-drag them, or use Reset Icon Positions to put Tuck's own items back beside the
+clock.
+
 ## Notes
 
 * If the handles come up in the wrong order the first time, ⌘-drag them: the
