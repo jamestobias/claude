@@ -26,6 +26,10 @@ macOS changes how the menu bar is rendered.
 
 macOS 13 Ventura or later, and Xcode command line tools (`xcode-select --install`).
 
+Full Xcode is not required. It is only needed to build a universal binary; with
+the command line tools alone the build produces a binary for your own Mac's
+architecture, which is detected automatically.
+
 ## Install
 
 ```bash
