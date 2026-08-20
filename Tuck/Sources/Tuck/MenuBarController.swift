@@ -7,10 +7,16 @@ import AppKit
 final class MenuBarController: NSObject {
 
     private enum Metrics {
-        /// Wide enough to push every icon to its left off any display.
-        static let push: CGFloat = 10_000
         /// Width of the grab handle shown while a section is open.
         static let handle: CGFloat = 10
+
+        /// Just wide enough to shove everything to its left past the edge of the
+        /// widest attached display. Deliberately not an absurd number like
+        /// 10,000: macOS can decline to lay out an item that cannot fit at all.
+        static var push: CGFloat {
+            let widest = NSScreen.screens.map { $0.frame.width }.max() ?? 1_920
+            return widest + 200
+        }
     }
 
     private enum Autosave {
@@ -29,6 +35,7 @@ final class MenuBarController: NSObject {
 
     private var hiddenSectionOpen = false
     private var alwaysHiddenSectionOpen = false
+    private var warnedAboutSpace = false
 
     override init() {
         // Created right-to-left: the chevron wants to end up nearest the clock.
@@ -57,6 +64,27 @@ final class MenuBarController: NSObject {
         HotKeyCenter.shared.apply(prefs.hotKey)
 
         apply(hidden: !prefs.collapseOnLaunch, alwaysHidden: false)
+        verifyPlacement()
+    }
+
+    /// macOS silently drops status items when the menu bar has no room left,
+    /// which on a notched Mac happens sooner than you would think. Without this
+    /// check Tuck would just look broken: running, but nowhere to be seen.
+    private func verifyPlacement() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            guard let self else { return }
+            let frame = self.toggleItem.button?.window?.frame ?? .zero
+            let placed = frame.width > 1 && NSScreen.screens.contains { $0.frame.intersects(frame) }
+            NSLog("Tuck: chevron frame \(frame) placed=\(placed) visible=\(self.toggleItem.isVisible) screens=\(NSScreen.screens.map { $0.frame })")
+
+            guard !placed, !self.warnedAboutSpace else { return }
+            self.warnedAboutSpace = true
+            self.alert(title: "No room in the menu bar", body: """
+            macOS could not find anywhere to put Tuck's chevron, which almost always means the menu bar is already full. Macs with a notch run out of room early, and items that do not fit are dropped without warning.
+
+            Quit one menu bar app to free up a slot, then open Tuck again. Once its chevron is showing, Tuck can hide the rest for you.
+            """)
+        }
     }
 
     func tearDown() {
