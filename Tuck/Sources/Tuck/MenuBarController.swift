@@ -37,8 +37,18 @@ final class MenuBarController: NSObject {
     private var alwaysHiddenSectionOpen = false
     private var warnedAboutSpace = false
 
+    /// Must run before any status item exists: macOS reads an item's stored
+    /// position at the moment it is created, not afterwards.
+    private static func prepareLayout() {
+        Preferences.shared.seedStatusItemPositions([
+            (name: Autosave.toggle, offset: 0),
+            (name: Autosave.handle, offset: 40),
+            (name: Autosave.alwaysHidden, offset: 80)
+        ])
+    }
+
     override init() {
-        // Created right-to-left: the chevron wants to end up nearest the clock.
+        MenuBarController.prepareLayout()
         toggleItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         handleItem = NSStatusBar.system.statusItem(withLength: Metrics.push)
         super.init()
@@ -310,7 +320,7 @@ final class MenuBarController: NSObject {
     @objc private func menuResetPositions() {
         prefs.forgetStatusItemPositions(autosaveNames: Autosave.all)
         alert(title: "Positions cleared",
-              body: "Quit and reopen Tuck to start again with the default layout.")
+              body: "Quit and reopen Tuck. Its chevron and handles will claim their default spots next to the clock again.")
     }
 
     @objc private func menuQuit() {
